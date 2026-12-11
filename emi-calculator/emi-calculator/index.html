@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#102b46" />
+  <meta name="description" content="Calculate your estimated monthly loan EMI, total interest and total repayment." />
+  <title>Loan EMI Calculator | Credit Samadhaan</title>
+  <style>
+    :root {
+      --navy: #102b46;
+      --blue: #1769aa;
+      --blue-dark: #10558d;
+      --teal: #16a6a1;
+      --ink: #1b2a3a;
+      --muted: #657487;
+      --line: #e2e9f0;
+      --surface: #ffffff;
+      --page: #f4f7fb;
+      --soft-blue: #edf5fc;
+      --shadow: 0 18px 50px rgba(16, 43, 70, .09);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      width: min(1120px, calc(100% - 40px));
+      margin: auto;
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; color: var(--navy); text-decoration: none; }
+    .brand-mark {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      border-radius: 11px; color: white; font-weight: 800; font-size: 19px;
+      background: linear-gradient(135deg, var(--blue), var(--teal));
+    }
+    .brand-name { font-size: 17px; font-weight: 800; letter-spacing: -.4px; }
+    .brand-tag { display: block; color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: .7px; text-transform: uppercase; }
+    .nav-link { color: var(--blue); font-weight: 700; font-size: 14px; text-decoration: none; }
+    .hero {
+      background: radial-gradient(circle at 85% 20%, rgba(22,166,161,.22), transparent 28%), var(--navy);
+      color: white;
+      padding: 54px 20px 92px;
+      text-align: center;
+    }
+    .eyebrow { color: #8ee0db; text-transform: uppercase; font-size: 12px; font-weight: 800; letter-spacing: 1.5px; }
+    h1 { margin: 10px 0 10px; font-size: clamp(30px, 5vw, 43px); letter-spacing: -1.5px; line-height: 1.13; }
+    .hero p { margin: 0 auto; max-width: 590px; color: #d5e2ed; font-size: 16px; }
+    main { width: min(1000px, calc(100% - 32px)); margin: -48px auto 60px; position: relative; }
+    .calculator {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+      box-shadow: var(--shadow); padding: clamp(22px, 4vw, 38px);
+      display: grid; grid-template-columns: 1.05fr .95fr; gap: 36px;
+    }
+    h2 { margin: 0 0 7px; color: var(--navy); font-size: 21px; letter-spacing: -.4px; }
+    .section-copy { margin: 0 0 27px; color: var(--muted); font-size: 13px; }
+    .field { margin-bottom: 23px; }
+    .field-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 9px; }
+    label { color: #34465a; font-size: 13px; font-weight: 700; }
+    .value-wrap {
+      display: flex; align-items: center; border: 1px solid #d8e2ec; border-radius: 10px;
+      background: #fbfdff; overflow: hidden; transition: border .2s, box-shadow .2s;
+    }
+    .value-wrap:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(23,105,170,.12); }
+    .prefix, .suffix { padding: 0 13px; color: var(--muted); font-size: 14px; font-weight: 700; }
+    input[type="number"] {
+      width: 100%; min-width: 0; border: 0; outline: 0; background: transparent;
+      padding: 12px 0; color: var(--navy); font: inherit; font-size: 16px; font-weight: 750;
+    }
+    input[type="range"] { width: 100%; margin: 13px 0 0; accent-color: var(--blue); cursor: pointer; }
+    .range-limits { display: flex; justify-content: space-between; color: #8995a3; font-size: 11px; margin-top: 2px; }
+    .tenure-tabs { display: flex; gap: 4px; padding: 3px; border-radius: 8px; background: #edf2f7; }
+    .tenure-tabs button {
+      border: 0; border-radius: 6px; padding: 5px 10px; color: var(--muted);
+      background: transparent; font: inherit; font-size: 11px; font-weight: 750; cursor: pointer;
+    }
+    .tenure-tabs button.active { background: white; color: var(--blue); box-shadow: 0 1px 4px #102b461a; }
+    .result-panel {
+      padding: 25px; border-radius: 16px; background: linear-gradient(160deg, #f0f7fd, #f5fbfb);
+      border: 1px solid #e1edf5; display: flex; flex-direction: column;
+    }
+    .result-label { color: #536b80; font-size: 13px; font-weight: 700; }
+    .emi { color: var(--navy); font-size: clamp(32px, 4vw, 42px); line-height: 1.2; font-weight: 850; letter-spacing: -1.5px; margin: 6px 0 19px; }
+    .result-divider { height: 1px; background: #dce8f0; margin: 2px 0 17px; }
+    .result-row { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0; font-size: 13px; }
+    .result-row span:first-child { color: var(--muted); }
+    .result-row strong { color: var(--navy); font-size: 13px; text-align: right; }
+    .bar { display: flex; overflow: hidden; height: 10px; border-radius: 20px; background: #dce8f0; margin: 17px 0 10px; }
+    .bar-principal { background: var(--blue); width: 70%; transition: width .2s; }
+    .bar-interest { background: var(--teal); flex: 1; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; color: var(--muted); font-size: 11px; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+    .note { margin: auto 0 0; padding-top: 23px; color: #738295; font-size: 11px; line-height: 1.55; }
+    .below { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 20px; }
+    .info-card { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
+    .info-card h3 { margin: 0 0 6px; color: var(--navy); font-size: 14px; }
+    .info-card p { margin: 0; color: var(--muted); font-size: 12px; }
+    footer { text-align: center; color: #8290a0; font-size: 11px; padding: 0 20px 30px; }
+    @media (max-width: 720px) {
+      .nav { min-height: 66px; }
+      .hero { padding: 42px 18px 78px; }
+      .calculator { grid-template-columns: 1fr; gap: 20px; padding: 22px; }
+      .result-panel { min-height: 330px; }
+      .below { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav" aria-label="Main navigation">
+      <a class="brand" href="https://creditsamadhaan.com/" aria-label="Credit Samadhaan home">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span><span class="brand-name">Credit Samadhaan</span><span class="brand-tag">We fix credit score</span></span>
+      </a>
+      <a class="nav-link" href="https://creditsamadhaan.com/">Visit website ↗</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">Simple • Clear • Helpful</div>
+    <h1>Loan EMI Calculator</h1>
+    <p>Plan your monthly loan repayment. Adjust the amount, interest rate and tenure to see an estimated EMI instantly.</p>
+  </section>
+
+  <main>
+    <section class="calculator" aria-label="EMI calculator">
+      <div>
+        <h2>Calculate your EMI</h2>
+        <p class="section-copy">Enter your loan details below to get an estimate.</p>
+
+        <div class="field">
+          <div class="field-head"><label for="amount">Loan amount</label></div>
+          <div class="value-wrap"><span class="prefix">₹</span><input id="amount" type="number" min="1000" max="100000000" step="1000" value="500000" inputmode="numeric" /></div>
+          <input id="amountRange" type="range" min="1000" max="10000000" step="1000" value="500000" aria-label="Adjust loan amount" />
+          <div class="range-limits"><span>₹1,000</span><span>₹1 Cr</span></div>
+        </div>
+
+        <div class="field">
+          <div class="field-head"><label for="rate">Interest rate (per year)</label></div>
+          <div class="value-wrap"><input id="rate" type="number" min="0" max="40" step="0.1" value="10" inputmode="decimal" /><span class="suffix">% p.a.</span></div>
+          <input id="rateRange" type="range" min="0" max="30" step="0.1" value="10" aria-label="Adjust annual interest rate" />
+          <div class="range-limits"><span>0%</span><span>30%</span></div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="tenure">Loan tenure</label>
+            <div class="tenure-tabs" role="group" aria-label="Tenure unit">
+              <button type="button" id="monthsBtn" class="active" aria-pressed="true">Months</button>
+              <button type="button" id="yearsBtn" aria-pressed="false">Years</button>
+            </div>
+          </div>
+          <div class="value-wrap"><input id="tenure" type="number" min="1" max="360" step="1" value="60" inputmode="numeric" /><span class="suffix" id="tenureUnit">months</span></div>
+          <input id="tenureRange" type="range" min="1" max="360" step="1" value="60" aria-label="Adjust loan tenure" />
+          <div class="range-limits"><span id="tenureMin">1 month</span><span id="tenureMax">360 months</span></div>
+        </div>
+      </div>
+
+      <aside class="result-panel" aria-live="polite" aria-atomic="true">
+        <div class="result-label">Your estimated monthly EMI</div>
+        <div class="emi" id="emi">₹10,624</div>
+        <div class="result-divider"></div>
+        <div class="result-row"><span>Principal amount</span><strong id="principal">₹5,00,000</strong></div>
+        <div class="result-row"><span>Total interest</span><strong id="interest">₹1,37,427</strong></div>
+        <div class="result-row"><span>Total payment</span><strong id="total">₹6,37,427</strong></div>
+        <div class="bar" aria-label="Principal and interest breakdown">
+          <div class="bar-principal" id="principalBar"></div><div class="bar-interest" id="interestBar"></div>
+        </div>
+        <div class="legend">
+          <span><i class="dot" style="background:#1769aa"></i>Principal</span>
+          <span><i class="dot" style="background:#16a6a1"></i>Interest</span>
+        </div>
+        <p class="note">This is an estimate for an illustrative reducing-balance loan. Actual EMI may vary based on the lender's rate, fees, disbursement date and repayment terms.</p>
+      </aside>
+    </section>
+
+    <section class="below" aria-label="Calculator information">
+      <article class="info-card">
+        <h3>How is EMI calculated?</h3>
+        <p>EMI = P × r × (1 + r)<sup>n</sup> ÷ ((1 + r)<sup>n</sup> − 1), where P is principal, r is monthly interest rate and n is the number of monthly instalments.</p>
+      </article>
+      <article class="info-card">
+        <h3>Plan repayments responsibly</h3>
+        <p>Choose a repayment amount that fits your budget and try to pay every EMI on or before its due date.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer>© 2026 Credit Samadhaan · EMI values are estimates and not a loan offer.</footer>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const amount = $("amount"), amountRange = $("amountRange");
+    const rate = $("rate"), rateRange = $("rateRange");
+    const tenure = $("tenure"), tenureRange = $("tenureRange");
+    let tenureUnit = "months";
+
+    const inr = new Intl.NumberFormat("en-IN", {
+      style: "currency", currency: "INR", maximumFractionDigits: 0
+    });
+    const format = (value) => inr.format(Number.isFinite(value) ? value : 0);
+
+    function calculate() {
+      const principal = Number(amount.value);
+      const annualRate = Number(rate.value);
+      const enteredTenure = Number(tenure.value);
+      const months = tenureUnit === "years" ? enteredTenure * 12 : enteredTenure;
+
+      if (!(principal > 0) || !(annualRate >= 0) || !(months > 0) ||
+          !Number.isFinite(principal + annualRate + months)) {
+        $("emi").textContent = "—";
+        $("principal").textContent = "—";
+        $("interest").textContent = "—";
+        $("total").textContent = "—";
+        $("principalBar").style.width = "0%";
+        return;
+      }
+
+      const monthlyRate = annualRate / 1200;
+      const emi = monthlyRate === 0
+        ? principal / months
+        : principal * monthlyRate * Math.pow(1 + monthlyRate, months) /
+          (Math.pow(1 + monthlyRate, months) - 1);
+      const totalPayment = emi * months;
+      const totalInterest = Math.max(0, totalPayment - principal);
+      const principalShare = totalPayment > 0 ? (principal / totalPayment) * 100 : 100;
+
+      $("emi").textContent = format(emi);
+      $("principal").textContent = format(principal);
+      $("interest").textContent = format(totalInterest);
+      $("total").textContent = format(totalPayment);
+      $("principalBar").style.width = `${Math.min(100, principalShare)}%`;
+      $("interestBar").style.flex = String(Math.max(0, 100 - principalShare));
+    }
+
+    function syncNumberAndRange(numberInput, rangeInput) {
+      numberInput.addEventListener("input", () => {
+        if (numberInput.value !== "") rangeInput.value = numberInput.value;
+        calculate();
+      });
+      rangeInput.addEventListener("input", () => {
+        numberInput.value = rangeInput.value;
+        calculate();
+      });
+    }
+
+    syncNumberAndRange(amount, amountRange);
+    syncNumberAndRange(rate, rateRange);
+    syncNumberAndRange(tenure, tenureRange);
+
+    function setTenureUnit(unit) {
+      tenureUnit = unit;
+      const years = unit === "years";
+      tenure.min = tenureRange.min = years ? 1 : 1;
+      tenure.max = tenureRange.max = years ? 30 : 360;
+      tenure.step = tenureRange.step = 1;
+      const currentMonths = years ? Math.max(1, Math.round(Number(tenure.value) / 12)) :
+        Math.max(1, Math.round(Number(tenure.value) * 12));
+      tenure.value = Math.min(Number(tenure.max), currentMonths);
+      tenureRange.value = tenure.value;
+      $("tenureUnit").textContent = years ? "years" : "months";
+      $("tenureMin").textContent = years ? "1 year" : "1 month";
+      $("tenureMax").textContent = years ? "30 years" : "360 months";
+      $("monthsBtn").classList.toggle("active", !years);
+      $("yearsBtn").classList.toggle("active", years);
+      $("monthsBtn").setAttribute("aria-pressed", String(!years));
+      $("yearsBtn").setAttribute("aria-pressed", String(years));
+      calculate();
+    }
+    $("monthsBtn").addEventListener("click", () => setTenureUnit("months"));
+    $("yearsBtn").addEventListener("click", () => setTenureUnit("years"));
+
+    // Keep values within supported ranges when a user leaves an input.
+    [[amount, 1000, 100000000], [rate, 0, 40], [tenure, 1, 360]].forEach(([el, min, max]) => {
+      el.addEventListener("change", () => {
+        const value = Number(el.value);
+        if (el.value === "" || !Number.isFinite(value)) return;
+        el.value = Math.min(max, Math.max(min, value));
+        const paired = $(el.id + "Range");
+        if (paired) paired.value = Math.min(Number(paired.max), Math.max(Number(paired.min), value));
+        calculate();
+      });
+    });
+
+    calculate();
+  </script>
+</body>
+</html>
